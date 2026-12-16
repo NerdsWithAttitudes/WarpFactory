@@ -105,9 +105,11 @@ end
 
 %% Find energy conditions
 
+metricMinkowski = metricGet_Minkowski([a, b, c, d]);
+
 % Null energy condition
 if strcmpi(condition, "Null")
-    energyTensor = changeTensorIndex(energyTensor, "covariant", metric); % double check that it is covariant
+    energyTensor = changeTensorIndex(energyTensor, "covariant", metricMinkowski);
 
     for ii = 1:numAngularVec
         if isgpuarray(metric.tensor{1, 1})
@@ -128,7 +130,7 @@ if strcmpi(condition, "Null")
 
     % Weak energy condition
 elseif strcmpi(condition, "Weak")
-    energyTensor = changeTensorIndex(energyTensor, "covariant", metric); % double check that it is covariant
+    energyTensor = changeTensorIndex(energyTensor, "covariant", metricMinkowski);
     for jj = 1:numTimeVec
         for ii = 1:numAngularVec
             if isgpuarray(metric.tensor{1, 1})
@@ -151,10 +153,6 @@ elseif strcmpi(condition, "Weak")
 
     % Dominant energy condition
 elseif strcmpi(condition, "Dominant")
-    % Build minkowski reference metric
-    metricMinkowski = metricGet_Minkowski([a, b, c, d]);
-    metricMinkowski = changeTensorIndex(metricMinkowski, "covariant"); %make sure it is covariant
-
     energyTensor = changeTensorIndex(energyTensor, "mixedupdown", metricMinkowski); % convert to mixed up down with minkowski
 
     for ii = 1:numAngularVec
@@ -193,11 +191,6 @@ elseif strcmpi(condition, "Dominant")
 
     % Strong energy condition
 elseif strcmpi(condition, "Strong")
-    % Build minkowski reference metric
-    metricMinkowski = metricGet_Minkowski([a, b, c, d]);
-    metricMinkowski = changeTensorIndex(metricMinkowski, "covariant");
-
-    % Make sure the energy tensor is covariant
     energyTensor = changeTensorIndex(energyTensor, "covariant", metricMinkowski);
 
     % Find the trace
